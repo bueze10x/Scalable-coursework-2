@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In - Scalable{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="glass-card rounded-3xl p-10 neon-glow">
+        <div class="text-center mb-10">
+            <div class="w-20 h-20 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 float-animation shadow-xl">
+                <i class="fas fa-sign-in-alt text-white text-3xl"></i>
+            </div>
+            <h2 class="text-4xl font-black gradient-text mb-3">Welcome Back</h2>
+            <p class="text-gray-600 text-lg">Sign in to continue your journey</p>
+        </div>
+        
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-300 text-red-700 px-5 py-4 rounded-2xl">
+                    <i class="fas fa-exclamation-circle mr-2"></i>{{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div>
+                <label for="{{ form.username.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-3">
+                    <i class="fas fa-user mr-2 text-purple-500"></i>Username
+                </label>
+                <input type="text" 
+                       name="{{ form.username.name }}" 
+                       id="{{ form.username.id_for_label }}"
+                       value="{{ form.username.value|default:'' }}"
+                       class="w-full px-5 py-4 input-modern rounded-2xl focus:outline-none text-lg"
+                       placeholder="Enter your username">
+                {% if form.username.errors %}
+                    <p class="mt-2 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.password.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-3">
+                    <i class="fas fa-lock mr-2 text-purple-500"></i>Password
+                </label>
+                <div class="relative">
+                    <input type="password" 
+                           name="{{ form.password.name }}" 
+                           id="{{ form.password.id_for_label }}"
+                           class="w-full px-5 py-4 pr-14 input-modern rounded-2xl focus:outline-none text-lg"
+                           placeholder="Enter your password">
+                    <button type="button"
+                            onclick="togglePassword()"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-purple-500 transition-colors">
+                        <i id="toggleIcon" class="fas fa-eye text-xl"></i>
+                    </button>
+                </div>
+                {% if form.password.errors %}
+                    <p class="mt-2 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <script>
+                function togglePassword() {
+                    const passwordField = document.getElementById('{{ form.password.id_for_label }}');
+                    const toggleIcon = document.getElementById('toggleIcon');
+                    
+                    if (passwordField.type === 'password') {
+                        passwordField.type = 'text';
+                        toggleIcon.classList.remove('fa-eye');
+                        toggleIcon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordField.type = 'password';
+                        toggleIcon.classList.remove('fa-eye-slash');
+                        toggleIcon.classList.add('fa-eye');
+                    }
+                }
+            </script>
+            
+            <button type="submit" 
+                    class="w-full btn-gradient text-white py-5 px-6 rounded-2xl font-bold text-lg shadow-xl transform transition-all hover:shadow-2xl">
+                <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+            </button>
+        </form>
+        
+        <div class="mt-8 text-center">
+            <a href="{% url 'accounts:password_reset' %}" 
+               class="text-purple-600 hover:text-pink-500 transition-colors font-semibold">
+                <i class="fas fa-key mr-2"></i>Forgot your password?
+            </a>
+        </div>
+        
+        <div class="mt-8 text-center border-t-2 border-purple-100 pt-8">
+            <p class="text-gray-600">
+                Don't have an account? 
+                <a href="{% url 'accounts:register' %}" 
+                   class="text-purple-600 hover:text-pink-500 transition-colors font-bold">
+                    Sign up for free
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

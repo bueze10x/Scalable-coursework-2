@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}Photo by {{ photo.user.username }} - Scalable{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="glass-card rounded-3xl overflow-hidden neon-glow shadow-2xl">
+        <div class="md:flex">
+            <!-- Photo -->
+            <div class="md:w-3/5 bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+                <img src="{{ photo.get_image_url }}" alt="Photo by {{ photo.user.username }}" 
+                     class="w-full h-auto object-contain max-h-[800px]">
+            </div>
+            
+            <!-- Photo Details -->
+            <div class="md:w-2/5 flex flex-col bg-gradient-to-b from-white to-gray-50">
+                <!-- Header -->
+                <div class="p-6 border-b-2 border-purple-100">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <a href="{% url 'accounts:profile' photo.user.username %}">
+                                {% if photo.user.profile_photo and photo.user.profile_photo.file %}
+                                    <img src="{{ photo.user.profile_photo.file.url }}" alt="{{ photo.user.username }}" 
+                                         class="w-14 h-14 rounded-full object-cover avatar-ring">
+                                {% else %}
+                                    <div class="w-14 h-14 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 rounded-full flex items-center justify-center avatar-ring">
+                                        <i class="fas fa-user text-white"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <div class="ml-4">
+                                <a href="{% url 'accounts:profile' photo.user.username %}" 
+                                   class="font-black text-gray-800 hover:text-purple-600 transition-colors text-lg">
+                                    {{ photo.user.username }}
+                                </a>
+                            </div>
+                        </div>
+                        {% if user.is_authenticated and user == photo.user %}
+                            <a href="{% url 'photos:delete_photo' photo.id %}" 
+                               class="text-red-500 hover:text-red-600 transition-colors">
+                                <i class="fas fa-trash text-lg"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Comments Section -->
+                <div class="flex-1 overflow-y-auto max-h-[500px] p-6 scrollbar-modern">
+                    <!-- Caption -->
+                    {% if photo.caption %}
+                        <div class="mb-6 pb-6 border-b-2 border-purple-100">
+                            <div class="flex items-start">
+                                {% if photo.user.profile_photo and photo.user.profile_photo.file %}
+                                    <img src="{{ photo.user.profile_photo.file.url }}" alt="{{ photo.user.username }}" 
+                                         class="w-10 h-10 rounded-full object-cover avatar-ring mr-4">
+                                {% else %}
+                                    <div class="w-10 h-10 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 rounded-full flex items-center justify-center mr-4">
+                                        <i class="fas fa-user text-white text-sm"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <p class="text-gray-800">
+                                        <a href="{% url 'accounts:profile' photo.user.username %}" 
+                                           class="font-black hover:text-purple-600 transition-colors">{{ photo.user.username }}</a>
+                                        <span class="text-gray-700 ml-2">{{ photo.caption }}</span>
+                                    </p>
+                                    <p class="text-xs text-gray-500 mt-2 font-medium">{{ photo.created_at|timesince }} ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Comments -->
+                    {% for comment in comments %}
+                        <div class="mb-6 flex items-start">
+                            {% if comment.user.profile_photo and comment.user.profile_photo.file %}
+                                <img src="{{ comment.user.profile_photo.file.url }}" alt="{{ comment.user.username }}" 
+                                     class="w-10 h-10 rounded-full object-cover avatar-ring mr-4">
+                            {% else %}
+                                <div class="w-10 h-10 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 rounded-full flex items-center justify-center mr-4">
+                                    <i class="fas fa-user text-white text-sm"></i>
+                                </div>
+                            {% endif %}
+                            <div class="flex-1">
+                                <p class="text-gray-800">
+                                    <a href="{% url 'accounts:profile' comment.user.username %}" 
+                                       class="font-black hover:text-purple-600 transition-colors">{{ comment.user.username }}</a>
+                                    <span class="text-gray-700 ml-2">{{ comment.content }}</span>
+                                </p>
+                                <div class="flex items-center mt-2 space-x-4">
+                                    <p class="text-xs text-gray-500 font-medium">{{ comment.created_at|timesince }} ago</p>
+                                    {% if user.is_authenticated and user == comment.user %}
+                                        <a href="{% url 'photos:delete_comment' comment.id %}" 
+                                           class="text-xs text-red-500 hover:text-red-600 transition-colors font-bold">
+                                            Delete
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-16">
+                            <div class="w-24 h-24 bg-gradient-to-br from-purple-100 to-pink-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-comments text-purple-400 text-5xl"></i>
+                            </div>
+                            <p class="text-gray-500 font-medium text-lg">No comments yet. Be the first to comment!</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Actions and Comment Form -->
+                <div class="border-t-2 border-purple-100 p-6 bg-white">
+                    <!-- Like and Action Buttons -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-6">
+                            {% if user.is_authenticated %}
+                                <button onclick="toggleLike({{ photo.id }})" 
+                                        id="like-btn-{{ photo.id }}"
+                                        class="hover:scale-125 transition-transform">
+                                    {% if is_liked %}
+                                        <i class="fas fa-heart text-pink-500 text-3xl"></i>
+                                    {% else %}
+                                        <i class="far fa-heart text-gray-400 text-3xl hover:text-pink-500"></i>
+                                    {% endif %}
+                                </button>
+                            {% else %}
+                                <i class="far fa-heart text-gray-300 text-3xl"></i>
+                            {% endif %}
+                            
+                            <button onclick="showPhotoInfo()" class="hover:scale-125 transition-transform" title="View photo details">
+                                <i class="fas fa-info-circle text-gray-400 text-3xl hover:text-purple-500"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Like Count -->
+                    <p class="font-black text-gray-800 mb-4 text-lg">
+                        <span id="like-count-{{ photo.id }}">{{ photo.like_count }}</span> 
+                        like{{ photo.like_count|pluralize }}
+                    </p>
+                    
+                    <!-- Posted Time -->
+                    <p class="text-xs text-gray-500 mb-6 uppercase tracking-wide font-bold">{{ photo.created_at|date:"F j, Y" }}</p>
+                    
+                    <!-- Comment Form -->
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'photos:add_comment' photo.id %}" method="post" class="border-t-2 border-purple-100 pt-5">
+                            {% csrf_token %}
+                            <div class="flex items-center space-x-3">
+                                {{ comment_form.content }}
+                                <button type="submit" 
+                                        class="text-purple-600 hover:text-pink-500 transition-colors font-black">
+                                    Post
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="text-center border-t-2 border-purple-100 pt-5">
+                            <p class="text-gray-600 text-sm mb-4 font-medium">Sign in to like and comment</p>
+                            <a href="{% url 'accounts:login' %}" 
+                               class="btn-gradient text-white px-6 py-3 rounded-2xl text-sm font-bold inline-block shadow-lg">
+                                Log In
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Back to Home -->
+    <div class="mt-10 text-center">
+        <a href="{% url 'photos:home' %}" 
+           class="text-purple-600 hover:text-pink-500 transition-colors font-bold inline-flex items-center text-lg">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Feed
+        </a>
+    </div>
+    
+    <!-- Photo Info Modal -->
+    <div id="photo-info-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-md z-50 flex items-center justify-center p-4" onclick="hidePhotoInfo(event)">
+        <div class="glass-card rounded-3xl p-10 max-w-lg w-full neon-glow shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-3xl font-black gradient-text">
+                    <i class="fas fa-info-circle mr-2"></i>Photo Details
+                </h3>
+                <button onclick="hidePhotoInfo()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times text-3xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                {% if photo.title %}
+                <div class="border-b-2 border-purple-100 pb-5">
+                    <p class="text-sm text-gray-600 mb-2 font-bold">
+                        <i class="fas fa-heading mr-2 text-purple-500"></i>Title
+                    </p>
+                    <p class="text-gray-800 font-black text-xl">{{ photo.title }}</p>
+                </div>
+                {% endif %}
+                
+                {% if photo.location %}
+                <div class="border-b-2 border-purple-100 pb-5">
+                    <p class="text-sm text-gray-600 mb-2 font-bold">
+                        <i class="fas fa-map-marker-alt mr-2 text-purple-500"></i>Location
+                    </p>
+                    <p class="text-gray-800 font-semibold">{{ photo.location }}</p>
+                </div>
+                {% endif %}
+                
+                {% if photo.people_present %}
+                <div class="border-b-2 border-purple-100 pb-5">
+                    <p class="text-sm text-gray-600 mb-2 font-bold">
+                        <i class="fas fa-users mr-2 text-purple-500"></i>People Present
+                    </p>
+                    <p class="text-gray-800 font-semibold">{{ photo.people_present }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="border-b-2 border-purple-100 pb-5">
+                    <p class="text-sm text-gray-600 mb-2 font-bold">
+                        <i class="fas fa-clock mr-2 text-purple-500"></i>Posted
+                    </p>
+                    <p class="text-gray-800 font-semibold">{{ photo.created_at|date:"F j, Y \\a\\t g:i A" }}</p>
+                </div>
+                
+                <div>
+                    <p class="text-sm text-gray-600 mb-2 font-bold">
+                        <i class="fas fa-user mr-2 text-purple-500"></i>Uploaded by
+                    </p>
+                    <a href="{% url 'accounts:profile' photo.user.username %}" class="text-purple-600 hover:text-pink-500 transition-colors font-black text-lg">
+                        {{ photo.user.username }}
+                    </a>
+                </div>
+                
+                {% if not photo.title and not photo.location and not photo.people_present %}
+                <div class="text-center py-8">
+                    <i class="fas fa-info-circle text-gray-300 text-6xl mb-4"></i>
+                    <p class="text-gray-500 font-medium">No additional details available for this photo.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% csrf_token %}
+
+<script>
+// Show photo info modal
+function showPhotoInfo() {
+    document.getElementById('photo-info-modal').classList.remove('hidden');
+}
+
+// Hide photo info modal
+function hidePhotoInfo(event) {
+    if (!event || event.target === event.currentTarget) {
+        document.getElementById('photo-info-modal').classList.add('hidden');
+    }
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        document.getElementById('photo-info-modal').classList.add('hidden');
+    }
+});
+</script>
+{% endblock %}

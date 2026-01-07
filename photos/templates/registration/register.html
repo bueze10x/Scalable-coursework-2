@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - Scalable{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="glass-card rounded-3xl p-10 neon-glow">
+        <div class="text-center mb-10">
+            <div class="w-20 h-20 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 float-animation shadow-xl">
+                <i class="fas fa-user-plus text-white text-3xl"></i>
+            </div>
+            <h2 class="text-4xl font-black gradient-text mb-3">Join Scalable</h2>
+            <p class="text-gray-600 text-lg">Create an account to start sharing your moments</p>
+        </div>
+        
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-300 text-red-700 px-5 py-4 rounded-2xl">
+                    <i class="fas fa-exclamation-circle mr-2"></i>{{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div>
+                <label for="{{ form.username.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-3">
+                    <i class="fas fa-user mr-2 text-purple-500"></i>Username
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <p class="mt-2 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.email.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-3">
+                    <i class="fas fa-envelope mr-2 text-purple-500"></i>Email
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <p class="mt-2 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.password1.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-3">
+                    <i class="fas fa-lock mr-2 text-purple-500"></i>Password
+                </label>
+                <div class="relative">
+                    {{ form.password1 }}
+                    <button type="button" onclick="togglePassword('{{ form.password1.id_for_label }}')" 
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-purple-500 transition-colors">
+                        <i class="fas fa-eye text-xl" id="{{ form.password1.id_for_label }}-icon"></i>
+                    </button>
+                </div>
+                {% if form.password1.errors %}
+                    <p class="mt-2 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.password1.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label for="{{ form.password2.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-3">
+                    <i class="fas fa-check-circle mr-2 text-purple-500"></i>Confirm Password
+                </label>
+                <div class="relative">
+                    {{ form.password2 }}
+                    <button type="button" onclick="togglePassword('{{ form.password2.id_for_label }}')" 
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-purple-500 transition-colors">
+                        <i class="fas fa-eye text-xl" id="{{ form.password2.id_for_label }}-icon"></i>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                    <p class="mt-2 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.password2.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <script>
+            function togglePassword(fieldId) {
+                const field = document.getElementById(fieldId);
+                const icon = document.getElementById(fieldId + '-icon');
+                
+                if (field.type === 'password') {
+                    field.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    field.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+            </script>
+            
+            <button type="submit" 
+                    class="w-full btn-gradient text-white py-5 px-6 rounded-2xl font-bold text-lg shadow-xl transform transition-all hover:shadow-2xl mt-6">
+                <i class="fas fa-user-plus mr-2"></i>Create Account
+            </button>
+        </form>
+        
+        <div class="mt-8 text-center border-t-2 border-purple-100 pt-8">
+            <p class="text-gray-600">
+                Already have an account? 
+                <a href="{% url 'accounts:login' %}" 
+                   class="text-purple-600 hover:text-pink-500 transition-colors font-bold">
+                    Sign in
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

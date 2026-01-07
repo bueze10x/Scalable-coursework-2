@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Photo - Scalable{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="glass-card rounded-3xl p-12 neon-glow shadow-2xl">
+        <div class="text-center mb-12">
+            <div class="w-24 h-24 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 float-animation shadow-xl">
+                <i class="fas fa-cloud-upload-alt text-white text-5xl"></i>
+            </div>
+            <h2 class="text-4xl font-black gradient-text mb-3">Share a Photo</h2>
+            <p class="text-gray-600 text-lg">Upload and share your favorite moments with the world</p>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-300 text-red-700 px-5 py-4 rounded-2xl">
+                    <i class="fas fa-exclamation-circle mr-2"></i>{{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Title -->
+            <div>
+                <label for="{{ form.title.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-4">
+                    <i class="fas fa-heading mr-2 text-purple-500"></i>Title
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <p class="mt-3 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.title.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-3 text-sm text-gray-500">Give your post a concise title.</p>
+            </div>
+
+            <!-- Location -->
+            <div>
+                <label for="{{ form.location.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-4">
+                    <i class="fas fa-map-marker-alt mr-2 text-purple-500"></i>Location
+                </label>
+                {{ form.location }}
+                {% if form.location.errors %}
+                    <p class="mt-3 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.location.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-3 text-sm text-gray-500">Optional: where was this captured?</p>
+            </div>
+
+            <!-- People Present -->
+            <div>
+                <label for="{{ form.people_present.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-4">
+                    <i class="fas fa-users mr-2 text-purple-500"></i>People Present
+                </label>
+                {{ form.people_present }}
+                {% if form.people_present.errors %}
+                    <p class="mt-3 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.people_present.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-3 text-sm text-gray-500">Optional: list the people in the photo.</p>
+            </div>
+            
+            <!-- Image Upload -->
+            <div>
+                <label for="{{ form.image.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-4">
+                    <i class="fas fa-image mr-2 text-purple-500"></i>Choose Photo
+                </label>
+                <div class="mt-1 flex justify-center px-10 pt-10 pb-10 border-3 border-purple-300 border-dashed rounded-3xl hover:border-purple-400 transition-all duration-300 bg-gradient-to-br from-purple-50 to-pink-50">
+                    <div class="space-y-4 text-center">
+                        <svg class="mx-auto h-20 w-20 text-purple-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="flex text-lg text-gray-600">
+                            <label for="{{ form.image.id_for_label }}" class="relative cursor-pointer rounded-md font-bold text-purple-600 hover:text-pink-500 focus-within:outline-none mx-auto">
+                                <span>Upload a file</span>
+                                {{ form.image }}
+                            </label>
+                        </div>
+                        <p class="text-sm text-gray-500 font-medium">PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                </div>
+                {% if form.image.errors %}
+                    <p class="mt-3 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.image.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Caption -->
+            <div>
+                <label for="{{ form.caption.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-4">
+                    <i class="fas fa-pen mr-2 text-purple-500"></i>Caption
+                </label>
+                {{ form.caption }}
+                {% if form.caption.errors %}
+                    <p class="mt-3 text-sm text-red-500 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>{{ form.caption.errors.0 }}</p>
+                {% endif %}
+                <p class="mt-3 text-sm text-gray-500">Write a caption to describe your photo (optional)</p>
+            </div>
+            
+            <!-- Submit Buttons -->
+            <div class="flex justify-between pt-6 border-t-2 border-purple-100">
+                <a href="{% url 'photos:home' %}" 
+                   class="px-8 py-4 border-2 border-purple-300 rounded-2xl text-purple-700 hover:bg-purple-50 transition-all font-bold">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+                <button type="submit" 
+                        class="px-8 py-4 btn-gradient text-white rounded-2xl font-bold flex items-center shadow-xl">
+                    <i class="fas fa-upload mr-2"></i>
+                    Share Photo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Preview uploaded image
+    document.getElementById('{{ form.image.id_for_label }}').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Create preview element if it doesn't exist
+                let preview = document.getElementById('image-preview');
+                if (!preview) {
+                    preview = document.createElement('div');
+                    preview.id = 'image-preview';
+                    preview.className = 'mt-8';
+                    document.querySelector('form').insertBefore(preview, document.querySelector('form').lastElementChild);
+                }
+                
+                preview.innerHTML = `
+                    <div class="text-center glass-card rounded-2xl p-6 border-2 border-purple-200 shadow-xl">
+                        <p class="text-sm font-bold text-gray-700 mb-4"><i class="fas fa-eye mr-2 text-purple-500"></i>Preview:</p>
+                        <img src="${e.target.result}" alt="Preview" class="max-w-full h-auto max-h-96 mx-auto rounded-2xl shadow-2xl">
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}
