@@ -17,13 +17,13 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
     '13.48.134.225',
-    'chukucontainer.nicesky-c567a244.francecentral.azurecontainerapps.io',
+    'scalableapp.icydesert-5c3e48cc.westus2.azurecontainerapps.io',
 ] 
 
 CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1",
     "http://13.48.134.225",
-    "https://chukucontainer.nicesky-c567a244.francecentral.azurecontainerapps.io",
+    "https://scalableapp.icydesert-5c3e48cc.westus2.azurecontainerapps.io",
 ]
 
 # Allow all origins (temporary - development only!)
